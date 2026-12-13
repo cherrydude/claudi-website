@@ -1,0 +1,123 @@
+diff --git a/static/assets/css/main.css b/static/assets/css/main.css
+index 1b3f7ec..ebed862 100644
+--- a/static/assets/css/main.css
++++ b/static/assets/css/main.css
+@@ -424,10 +424,14 @@ a:focus {
+   padding-left: 0;
+ }
+ 
++/* Galerie (react-responsive-carousel, width 25 %) mittig statt fester
++   37rem-Abstand; der galt nur bis 2560px und lag auch bei 1920px daneben.
++   Mobile Regeln weiter unten (max-width: 736px) überschreiben das. */
++.carousel.carousel-slider {
++  margin-left: auto !important;
++  margin-right: auto !important;
++}
+ @media screen and (max-width: 2560px) {
+-  .carousel.carousel-slider {
+-    margin-left: 37rem !important;
+-  }
+   /* .bannerImg{
+     width: 25%!important;
+     margin-left: 34.9rem;
+@@ -7814,7 +7818,9 @@ ul {
+ .wrapper.style1 > .inner.small {
+   width: 32rem;
+ }
+-@media screen and (max-width: 2560px) {
++/* vorher max-width: 2560px – darüber fehlten Innenabstände, das
++   Kontaktformular lief über die volle Bildschirmbreite */
++@media screen and (min-width: 1681px) {
+   .wrapper.style1 > .inner {
+     padding: 0rem 12.8rem 3rem 12.6rem;
+   }
+@@ -9200,3 +9206,89 @@ body.is-preload .items.onload-fade-in > * > .inner {
+ #wrapper.divided > .invert:first-child {
+   box-shadow: none !important;
+ }
++
++/* === Große Bildschirme (WQHD / 4K) ===
++   Die Seite rechnet fast alles in rem. Ab 1921px wächst die Grundschrift
++   mit der Fensterbreite: 24px bei 1920px, 32px bei 2560px, 48px bei 3840px.
++   So sieht ein 4K-Bildschirm bei 100 % Skalierung aus wie Full HD, nur schärfer. */
++@media screen and (min-width: 1921px) {
++  html {
++    font-size: 1.25vw;
++  }
++  /* Galerie-Vorschaubilder haben feste 80px (Inline-Style der Bibliothek) */
++  .carousel .thumb {
++    width: 3.34rem !important;
++  }
++}
++
++/* === Responsive-Korrekturen (Dez. 2026) ===
++   Bewusst gesammelt am Dateiende, damit sie die älteren Regeln überschreiben. */
++
++/* 1. Kontaktformular, Zeile Vorname/Nachname: Das Template machte .fields
++   per calc(100% + 3rem) breiter als den Bildschirm, mobil scrollte die
++   Seite dadurch 7px seitlich. Jetzt mit gap statt negativer Ränder. */
++form > .fields {
++  width: 100%;
++  margin: 0 0 2rem 0;
++  gap: 1.5rem;
++}
++form > .fields > .field {
++  padding: 0;
++  width: 100%;
++}
++form > .fields > .field.half {
++  width: calc(50% - 0.75rem);
++}
++@media screen and (max-width: 480px) {
++  form > .fields > .field.half {
++    width: 100%;
++  }
++}
++
++/* Oberer Bild-Slider: Pfeil stand bei 360px über den Rand.
++   Nur main > div.slider, die Galerie hat intern ein ul.slider. */
++main > div.slider {
++  overflow: hidden;
++}
++
++/* 2. Galerie (Hochkant-Bilder): einheitliche Breite statt 25 % per JS bzw.
++   100 % per CSS. Vorher 736px breit bei 736px und 192px bei 768px. */
++.carousel.carousel-slider {
++  width: 100% !important;
++  max-width: 20rem;
++}
++@media screen and (max-width: 736px) {
++  .carousel.carousel-slider {
++    padding-left: 0.7rem;
++    padding-right: 0.7rem;
++    margin-left: auto !important; /* ältere Mobilregel setzte 0 */
++  }
++}
++@media screen and (max-width: 480px) {
++  .carousel.carousel-slider {
++    max-width: none;
++  }
++}
++
++/* 3. Kontaktformular: wurde breiter Bildschirm -> schmaler (960px bei 1280,
++   693px bei 1440). Jetzt halbe Breite, mindestens 40rem. */
++@media screen and (min-width: 737px) {
++  .wrapper.style1 > .kontakt {
++    padding-left: 0;
++    padding-right: 0;
++    width: max(50%, 40rem);
++    max-width: calc(100% - 4rem);
++    margin-left: auto;
++    margin-right: auto;
++  }
++}
++
++/* 4. Preislisten und Über-mich-Bild enthalten Text als Bild: zwischen 768
++   und 1440px waren sie mit 50 % kaum lesbar. Gleiche Spalte wie das Formular. */
++@media screen and (min-width: 768px) {
++  .preislisten,
++  #uebermichPic {
++    width: max(50%, 40rem);
++    max-width: 100%;
++  }
++}
